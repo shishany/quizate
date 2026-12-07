@@ -68,7 +68,9 @@ export default function ProfilePage() {
           <Avatar name={p.name} frame={state.equipped.frame} size="lg" />
           <div className="min-w-0">
             <div className="text-lg font-bold">{p.name}</div>
-            {title && <div className="text-sm font-semibold text-violet">{d.cosmetics[title]}</div>}
+            {title && (
+              <div className="text-sm font-semibold text-primary">{d.cosmetics[title]}</div>
+            )}
             <div className="text-sm text-muted" dir="ltr">
               {p.phoneMasked}
             </div>

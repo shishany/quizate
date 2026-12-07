@@ -5,12 +5,12 @@ import { searchStep } from './matchmaking.js';
 import { seededRng } from './rng.js';
 
 describe('matching (CR v3 section 7)', () => {
-  it('matches on rating: ±100, widening by 100 every 5 s', () => {
-    expect(searchStep(0, cfg).step.ratingBand).toBe(100);
-    expect(searchStep(5, cfg).step.ratingBand).toBe(200);
-    expect(searchStep(14, cfg).step.ratingBand).toBe(300);
+  it('searches nearest first, then Kingdom-wide before the 20 s ghost', () => {
+    expect(searchStep(0, cfg).step).toMatchObject({ maxKm: 10, ratingBand: 150 });
+    expect(searchStep(5, cfg).step).toMatchObject({ maxKm: 50, ratingBand: 250 });
+    expect(searchStep(10, cfg).step).toMatchObject({ sameCity: true });
     expect(searchStep(19, cfg).step).toMatchObject({
-      ratingBand: 400,
+      ratingBand: null,
       maxKm: null,
       sameCity: false,
     });

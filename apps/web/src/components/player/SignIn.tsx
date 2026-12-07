@@ -194,7 +194,8 @@ const STEPS: Record<Method, Step[]> = {
 /**
  * Registration (owner decision, 2026-10-30): anyone with a Saudi mobile number can play. Nafath is the identity check
  * for payments: available at sign-up, or later from the account page, and required before the prize ranking (or
- * earlier, per `identity.iban_required_at`). With a mobile number the date of birth is declared.
+ * earlier, per `identity.iban_required_at`, default `prize`). With a mobile number the date of birth is declared (13+,
+ * guardian consent for 13-17); Nafath is optional and adults only (`nafath_required` stays off).
  */
 function Register() {
   const { state, dispatch } = useStore();
@@ -341,12 +342,10 @@ function Register() {
           <button
             type="button"
             onClick={() => choose('nafath')}
-            className="w-full rounded-2xl border-2 border-[#0e7a5a]/40 bg-[#e9f6f1] p-4 text-start hover:border-[#0e7a5a]"
+            className="w-full rounded-2xl border-2 border-primary/40 bg-info/40 p-4 text-start hover:border-primary"
           >
-            <span className="block font-bold text-[#0b5a43]">{d.signin.methodNafath}</span>
-            <span className="mt-0.5 block text-sm text-[#0b5a43]/80">
-              {d.signin.methodNafathBody}
-            </span>
+            <span className="block font-bold text-brand-deep">{d.signin.methodNafath}</span>
+            <span className="mt-0.5 block text-sm text-muted">{d.signin.methodNafathBody}</span>
           </button>
         </div>
       )}

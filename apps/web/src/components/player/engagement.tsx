@@ -33,7 +33,7 @@ export function Avatar({
   frame: string | null;
   size?: 'md' | 'lg';
 }) {
-  const ring = frame ? (FRAME_RING[frame] ?? 'ring-sky') : 'ring-slate-200';
+  const ring = frame ? (FRAME_RING[frame] ?? 'ring-action') : 'ring-line';
   const dims = size === 'lg' ? 'h-16 w-16 text-2xl ring-4' : 'h-10 w-10 text-base ring-2';
   return (
     <span
@@ -119,7 +119,7 @@ export function DailyClaim() {
               <span className="text-[10px] text-muted">{fill(d.eng.day, { n: num(i + 1) })}</span>
               <Coin n={num(r.coins)} className="text-xs font-semibold" />
               {r.cosmetic && (
-                <span className="mt-0.5 text-[10px] font-semibold text-violet">
+                <span className="mt-0.5 text-[10px] font-semibold text-primary">
                   {d.eng.cosmetic}
                 </span>
               )}
@@ -253,18 +253,18 @@ export function MirrorCard() {
   const done = state.mirror[riyadhDayKey(new Date())];
   return (
     <Card className="relative overflow-hidden">
-      <span className="absolute inset-y-0 start-0 w-1.5 bg-violet" aria-hidden />
+      <span className="absolute inset-y-0 start-0 w-1.5 bg-primary" aria-hidden />
       <div className="flex items-center justify-between gap-4 ps-2">
         <div>
           <h2 className="text-lg font-bold">{d.mirror.title}</h2>
           <p className="mt-0.5 text-sm text-muted">{d.mirror.cardBody}</p>
-          <p className="mt-1.5 text-xs font-semibold text-violet">
+          <p className="mt-1.5 text-xs font-semibold text-primary">
             {done ? fill(d.mirror.yourScore, { score: num(done.score) }) : `+${ENG.xp.mirror} XP`}
           </p>
         </div>
         <Link
           href="/play/mirror"
-          className="shrink-0 rounded-xl bg-violet px-5 py-3 font-semibold text-white hover:opacity-95"
+          className="shrink-0 rounded-xl bg-primary px-5 py-3 font-semibold text-white hover:opacity-95"
         >
           {done ? d.mirror.board : d.home.play}
         </Link>

@@ -95,3 +95,24 @@ Arabic there. Checked: 38 web tests pass (12 new), typecheck, lint, format and `
 the static export showed no horizontal overflow and no console errors on `/showcase`, `/showcase/sponsor`,
 `/showcase/impact`, `/play` and `/`, the feed moving, the instant match starting and all six tour steps highlighting
 their target.
+
+## Full feature set restored (branch `sabbaq-full-features`, 7 Dec 2026)
+
+The original Quizate feature set is back under the Sabbaq name and colours; every Sabbaq rule above stays.
+
+- **Flags** (`packages/game/src/features.ts`): on — ladder, Mirror Challenge, speed round, practice bot, daily claim,
+  missions, nearby matching, IBAN API, Urdu. Still off — `membership`, `nafath_required`, `ghost_counts_for_rating`.
+  `MVP_FEATURE_FLAGS` keeps the CR v3 MVP set as the showcase's MVP baseline.
+- **Sign-up:** mobile number (13+, guardian consent for 13-17) or Nafath (optional, adults 18+).
+  `identity.iban_required_at` stays `prize`.
+- **Matching** (`matchmaking` config): ≤10 km, ≤50 km (5 s), same city (10 s), Kingdom-wide (15 s), then the recorded
+  (ghost) opponent at 20 s. Without location consent the km steps are skipped.
+- **Unchanged:** qualification 60 matches (30 youth), monthly rating from 1,000, sponsored questions, prize scaling,
+  payout checks. Ladder, Mirror, speed and practice give XP/coins only, never monthly points (rule 10, now pinned by a
+  test).
+- **Styling:** ladder road, Mirror, speed round, home cards, match player and the Nafath panel use the Sabbaq tokens;
+  the legacy `violet` alias points at a Sabbaq colour. No "Quizate" text in the UI.
+- **Urdu:** on in the language switcher; questions without a reviewed Urdu text keep the "awaiting review" note
+  (FR-29). The UI dictionary still needs a native reviewer before go-live.
+- **Showcase:** the MVP / Phase 2 switch still works: MVP shows `MVP_FEATURE_FLAGS`, Phase 2 adds the Phase 2 flags
+  (now including the IBAN check). Normal pages run the full set.

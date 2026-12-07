@@ -126,7 +126,7 @@ export default function SpeedPage() {
             />
             <Stat label={d.speed.correct} value={num(correct)} />
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden>
+          <div className="h-2 overflow-hidden rounded-full bg-bg" aria-hidden>
             <div
               className={`h-full ${left < 10_000 ? 'bg-bad' : 'bg-gold'}`}
               style={{ width: `${(left / (seconds * 1000)) * 100}%` }}
@@ -155,7 +155,7 @@ export default function SpeedPage() {
                     onClick={() => answer(opt)}
                     className={`flex min-h-12 items-center gap-3 rounded-xl border-2 px-4 py-3 text-start font-medium ${cls}`}
                   >
-                    <span className="tabular grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-sm text-muted">
+                    <span className="tabular grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-bg text-sm text-muted">
                       {num(pos + 1)}
                     </span>
                     <bdi>{pick(card.q.options[opt] as BiText)}</bdi>

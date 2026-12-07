@@ -26,8 +26,8 @@
   --color-bad-bg: #fde4dd;
   --color-warn: #8a5a00;
   --color-warn-bg: #fdefcf;
-  --color-violet: #6d28d9;
-  --color-violet-bg: #f1eafe;
+  --color-violet: var(--color-brand-deep); /* legacy alias: Sabbaq deep teal (was Quizate violet) */
+  --color-violet-bg: var(--color-info); /* legacy alias */
 }
 
 html {

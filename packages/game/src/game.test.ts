@@ -5,6 +5,7 @@ import {
   botAnswer,
   distanceBand,
   findOpponent,
+  ghostDue,
   halalasToSar,
   inhumanSpeedFlag,
   matchScore,
@@ -253,6 +254,25 @@ describe('matchmaking (BRD section 4, FR-05)', () => {
       opponent: { id: 'jeddah' },
       band: 'saudi',
     });
+  });
+
+  it('FR-05 default: nearest first, then Kingdom-wide, then the recorded opponent after 20 s', () => {
+    const near = {
+      id: 'near',
+      rating: 1290,
+      cityId: 'riyadh',
+      location: { lat: 24.75, lng: 46.7 },
+    };
+    const far = { id: 'far', rating: 1200, cityId: 'jeddah', location: { lat: 21.54, lng: 39.17 } };
+    expect(findOpponent(me, [far, near], 0, cfg)).toMatchObject({ opponent: { id: 'near' } });
+    expect(findOpponent(me, [far], 0, cfg)).toBeNull();
+    expect(findOpponent(me, [far], 15, cfg)).toMatchObject({
+      opponent: { id: 'far' },
+      band: 'saudi',
+    });
+    expect(searchStep(19, cfg).step.offerPractice).toBe(false);
+    expect(ghostDue(19, cfg)).toBe(false);
+    expect(ghostDue(20, cfg)).toBe(true);
   });
 
   it('shows a band, never coordinates, and rounds stored coordinates to about 1 km', () => {

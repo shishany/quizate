@@ -86,14 +86,14 @@ export const DEFAULT_CONFIG: GameConfig = {
   questionRepeatDays: 90,
   maxSponsored: 2,
   difficultyMix: { easy: 3, medium: 4, hard: 3 },
-  // Sabbaq CR v3 section 7: rating only (nearby_matching is off), ±100 widening by 100 every 5 s.
-  matchmaking: [0, 5, 10, 15].map((fromSeconds, i) => ({
-    fromSeconds,
-    maxKm: null,
-    ratingBand: 100 * (i + 1),
-    sameCity: false,
-    offerPractice: false,
-  })),
+  // Nearest opponent first, then Kingdom-wide, then the recorded (ghost) opponent at `ghostAfterSeconds` (BRD
+  // section 4 steps, compressed under the 20 s ghost wait). Without location consent the km steps match nobody.
+  matchmaking: [
+    { fromSeconds: 0, maxKm: 10, ratingBand: 150, sameCity: false, offerPractice: false },
+    { fromSeconds: 5, maxKm: 50, ratingBand: 250, sameCity: false, offerPractice: false },
+    { fromSeconds: 10, maxKm: null, ratingBand: null, sameCity: true, offerPractice: false },
+    { fromSeconds: 15, maxKm: null, ratingBand: null, sameCity: false, offerPractice: false },
+  ],
   ghostAfterSeconds: 20,
   acceptSeconds: 10,
   fairPlay: { minHumanMs: 800, maxFastAnswers: 2 },

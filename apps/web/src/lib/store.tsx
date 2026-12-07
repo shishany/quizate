@@ -195,7 +195,7 @@ export function reducer(state: DemoState, action: Action): DemoState {
     case 'hydrate':
       return action.state;
     case 'locale':
-      // Urdu is hidden in the MVP (flag locale_ur).
+      // Urdu (FR-29) follows flag locale_ur: on in the full set, off in the MVP baseline.
       return action.locale === 'ur' && !isOn('locale_ur')
         ? state
         : { ...state, locale: action.locale };

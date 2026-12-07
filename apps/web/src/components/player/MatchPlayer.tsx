@@ -224,7 +224,7 @@ export function MatchPlayer({
           const tone = !closed(i)
             ? i === index
               ? 'bg-brand'
-              : 'bg-slate-200'
+              : 'bg-line'
             : a?.correct
               ? 'bg-ok'
               : 'bg-bad';
@@ -283,7 +283,7 @@ export function MatchPlayer({
                   className={`flex min-h-12 items-center justify-between gap-3 rounded-xl border-2 px-4 py-3 text-start font-medium transition-colors disabled:cursor-default ${cls}`}
                 >
                   <span className="flex items-center gap-3">
-                    <span className="tabular grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-sm text-muted">
+                    <span className="tabular grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-bg text-sm text-muted">
                       {num(pos + 1)}
                     </span>
                     <bdi>{pick(q.options[opt] as BiText)}</bdi>
@@ -342,7 +342,7 @@ function TimerRing({ remaining, fraction }: { remaining: number; fraction: numbe
   return (
     <span className="relative grid h-11 w-11 place-items-center" role="timer" aria-live="off">
       <svg viewBox="0 0 44 44" className="absolute inset-0 -rotate-90">
-        <circle cx="22" cy="22" r={r} className="fill-none stroke-slate-100" strokeWidth="4" />
+        <circle cx="22" cy="22" r={r} className="fill-none stroke-line" strokeWidth="4" />
         <circle
           cx="22"
           cy="22"

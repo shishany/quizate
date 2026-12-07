@@ -175,3 +175,9 @@ written for every admin action; strings present in ar, en and ur; no TODOs in mo
   monthly rating, prizes and collusion rules extended in place. New config keys in `docs/CONFIG.md`.
 - Palette tokens: `apps/web/src/app/globals.css` (`primary`, `action`, `highlight`, `bg`, `card`, `ink`, `info`).
 - New pages: `/stats` (public live stats); `/admin/sponsors` and `/admin/prizes` rewritten.
+
+## Full feature set (2026-12-07, branch `sabbaq-full-features`)
+
+- `FEATURE_FLAGS` is the full original set under Sabbaq (engagement modes, nearby matching, IBAN API, Urdu on;
+  `membership`, `nafath_required`, `ghost_counts_for_rating` off). `MVP_FEATURE_FLAGS` is the showcase's MVP baseline.
+  Details in `SABBAQ_CHANGES.md`.
