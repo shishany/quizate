@@ -15,7 +15,8 @@ const ar = {
   startTour: 'ابدأ الجولة',
   nav: { home: 'الرئيسية', sponsor: 'الرعاة', impact: 'الأثر' },
   roadmap: 'خارطة الطريق',
-  roadmapNote: 'تغيّر المرحلة الميزات في هذه الجلسة فقط. الصفحات العادية تبقى على ميزات MVP.',
+  roadmapNote:
+    'تغيّر المرحلة الميزات في هذه الجلسة فقط. الصفحات العادية تعمل بكل الميزات (MVP والمرحلة 2).',
   on: 'مفعّلة',
   off: 'غير مفعّلة',
   viewOnly: 'عرض فقط',
@@ -159,7 +160,7 @@ const en: ShowcaseDict = {
   nav: { home: 'Home', sponsor: 'Sponsors', impact: 'Impact' },
   roadmap: 'Roadmap',
   roadmapNote:
-    'The phase changes features for this session only. Normal pages stay on the MVP features.',
+    'The phase changes features for this session only. Normal pages run the full set (MVP and Phase 2).',
   on: 'On',
   off: 'Off',
   viewOnly: 'View only',
