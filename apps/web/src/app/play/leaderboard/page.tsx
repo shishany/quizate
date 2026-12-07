@@ -52,7 +52,7 @@ export default function LeaderboardPage() {
               className={`flex items-center gap-3 px-4 py-3 ${r.me ? 'bg-highlight/25' : r.prizeZone ? 'bg-highlight/10' : ''}`}
             >
               <span
-                className={`tabular grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold ${r.rank <= 3 ? 'bg-gold/20 text-gold-ink' : 'bg-slate-100 text-muted'}`}
+                className={`tabular grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold ${r.rank <= 3 ? 'bg-gold/20 text-gold-ink' : 'bg-bg text-muted'}`}
               >
                 {num(r.rank)}
               </span>

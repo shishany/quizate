@@ -156,7 +156,7 @@ export default function MirrorPage() {
       {phase === 'ready' && !done && (
         <Card>
           <p className="text-muted">{d.mirror.intro}</p>
-          <p className="mt-2 text-sm font-semibold text-violet">+{ENG.xp.mirror} XP</p>
+          <p className="mt-2 text-sm font-semibold text-primary">+{ENG.xp.mirror} XP</p>
           <Button
             className="mt-4 w-full"
             size="lg"
@@ -186,7 +186,7 @@ export default function MirrorPage() {
             {questions.map((qq, k) => (
               <span
                 key={qq.id}
-                className={`h-1.5 flex-1 rounded-full ${k < grid.length ? (grid[k] ? 'bg-ok' : 'bg-bad') : k === i ? 'bg-violet' : 'bg-slate-200'}`}
+                className={`h-1.5 flex-1 rounded-full ${k < grid.length ? (grid[k] ? 'bg-ok' : 'bg-bad') : k === i ? 'bg-primary' : 'bg-line'}`}
               />
             ))}
           </div>
@@ -194,7 +194,7 @@ export default function MirrorPage() {
           <h2 className="mb-4 text-lg font-bold leading-relaxed">{pick(q.text)}</h2>
           <div className="grid gap-2.5">
             {(orders[i] ?? []).map((opt, pos) => {
-              let cls = 'border-line bg-white hover:border-violet';
+              let cls = 'border-line bg-white hover:border-primary';
               if (flash !== null)
                 cls =
                   opt === 0
@@ -209,7 +209,7 @@ export default function MirrorPage() {
                   onClick={() => answer(opt)}
                   className={`flex min-h-12 items-center gap-3 rounded-xl border-2 px-4 py-3 text-start font-medium ${cls}`}
                 >
-                  <span className="tabular grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-sm text-muted">
+                  <span className="tabular grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-bg text-sm text-muted">
                     {num(pos + 1)}
                   </span>
                   <bdi>{pick(q.options[opt] as BiText)}</bdi>
@@ -223,7 +223,7 @@ export default function MirrorPage() {
       {done && phase === 'ready' && (
         <Card className="text-center">
           <p className="text-sm font-semibold text-muted">{d.mirror.done}</p>
-          <p className="tabular my-2 text-5xl font-black text-violet">{num(done.score)}</p>
+          <p className="tabular my-2 text-5xl font-black text-primary">{num(done.score)}</p>
           <div className="mx-auto mb-3 flex w-fit gap-1" aria-label={d.mirror.grid}>
             {done.grid.map((ok, k) => (
               <span key={k} className={`h-5 w-5 rounded ${ok ? 'bg-ok' : 'bg-bad'}`} />
@@ -241,7 +241,7 @@ export default function MirrorPage() {
           {board.slice(0, 15).map((r, k) => (
             <li
               key={r.id}
-              className={`flex items-center gap-3 px-4 py-2.5 ${r.me ? 'bg-violet-bg' : ''}`}
+              className={`flex items-center gap-3 px-4 py-2.5 ${r.me ? 'bg-info/40' : ''}`}
             >
               <span className="tabular w-6 text-sm font-bold text-muted">{num(k + 1)}</span>
               <span className="flex-1 truncate font-medium">

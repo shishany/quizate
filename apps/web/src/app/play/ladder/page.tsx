@@ -35,10 +35,10 @@ export default function LadderPage() {
 
   return (
     <div className="-mx-4 -mt-5">
-      <div className="bg-[linear-gradient(180deg,#1a1240_0%,#3a1660_45%,#0b2238_100%)] px-4 pb-8 pt-6 text-white">
+      <div className="bg-[linear-gradient(180deg,var(--color-ink)_0%,var(--color-brand-deep)_55%,var(--color-primary)_100%)] px-4 pb-8 pt-6 text-white">
         <div className="text-center">
           <p className="text-xs font-semibold tracking-wide text-gold">{d.ladder.title}</p>
-          <div className="mx-auto mt-3 grid h-20 w-20 place-items-center rounded-2xl bg-[linear-gradient(135deg,#d4a64c,#f3d58a)] text-3xl font-black text-[#3a1660] shadow-lg [clip-path:polygon(25%_0,75%_0,100%_50%,75%_100%,25%_100%,0_50%)]">
+          <div className="mx-auto mt-3 grid h-20 w-20 place-items-center rounded-2xl bg-highlight text-3xl font-black text-ink shadow-lg [clip-path:polygon(25%_0,75%_0,100%_50%,75%_100%,25%_100%,0_50%)]">
             {e.ladder.tierIndex + 1}
           </div>
           <h1 className="mt-2 text-2xl font-black">
@@ -75,7 +75,7 @@ export default function LadderPage() {
                   aria-hidden
                 />
                 <span
-                  className={`relative z-10 grid h-14 w-14 shrink-0 place-items-center text-lg font-black [clip-path:polygon(25%_0,75%_0,100%_50%,75%_100%,25%_100%,0_50%)] ${isReached ? 'bg-[linear-gradient(135deg,#d4a64c,#f3d58a)] text-[#3a1660]' : 'bg-white/15 text-white/70'}`}
+                  className={`relative z-10 grid h-14 w-14 shrink-0 place-items-center text-lg font-black [clip-path:polygon(25%_0,75%_0,100%_50%,75%_100%,25%_100%,0_50%)] ${isReached ? 'bg-highlight text-ink' : 'bg-white/15 text-white/70'}`}
                 >
                   {n.tierIndex + 1}
                 </span>
@@ -145,7 +145,7 @@ function Stop({
             </span>
           )}
           {r.cosmetic && (
-            <span className="rounded-lg bg-violet/40 px-2 py-1 text-xs font-semibold">
+            <span className="rounded-lg bg-primary/40 px-2 py-1 text-xs font-semibold">
               {d.cosmetics[r.cosmetic]}
             </span>
           )}
@@ -158,7 +158,7 @@ function Stop({
             {claimed ? (
               <span className="text-xs font-semibold text-gold">✓ {d.ladder.claimed}</span>
             ) : isReached && claimable ? (
-              <Button size="sm" className="!bg-none bg-gold text-[#3a1660]" onClick={onClaim}>
+              <Button size="sm" className="!bg-none bg-gold text-ink" onClick={onClaim}>
                 {d.ladder.claim}
               </Button>
             ) : !isReached ? (

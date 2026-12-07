@@ -56,13 +56,13 @@ export default function Home() {
       {!(state.player?.identityVerifiedAt && state.player.iban) && (
         <Link
           href="/play/profile#verify"
-          className="flex items-center justify-between gap-3 rounded-2xl border border-[#0e7a5a]/30 bg-[#e9f6f1] p-4 text-[#0b5a43]"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-info/40 p-4 text-brand-deep"
         >
           <span>
             <span className="block font-bold">{d.home.verifyTitle}</span>
             <span className="block text-sm">{d.home.verifyBody}</span>
           </span>
-          <span className="shrink-0 rounded-xl bg-[#0e7a5a] px-3 py-2 text-sm font-semibold text-white">
+          <span className="shrink-0 rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-white">
             {d.home.verifyCta}
           </span>
         </Link>
@@ -209,7 +209,7 @@ function ModeCard({
           {meta && <p className="mt-1.5 text-xs font-semibold text-brand-deep">{meta}</p>}
         </div>
         {disabled ? (
-          <span className="shrink-0 rounded-xl bg-slate-100 px-5 py-3 font-semibold text-slate-400">
+          <span className="shrink-0 rounded-xl bg-bg px-5 py-3 font-semibold text-muted">
             {d.home.play}
           </span>
         ) : (
@@ -244,7 +244,7 @@ function Countdown({ to }: { to: Date }) {
     [Math.floor((ms % 3_600_000) / 60_000), d.home.minutes],
   ] as const;
   return (
-    <div className="mt-4 rounded-xl bg-navy px-4 py-3 text-white">
+    <div className="mt-4 rounded-xl bg-ink px-4 py-3 text-white">
       <div className="mb-1 text-xs text-white/70">{d.home.monthEnds}</div>
       <div className="flex gap-4">
         {parts.map(([value, label]) => (
