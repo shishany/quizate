@@ -299,3 +299,22 @@ describe('mobile sign-up, Nafath for payments (owner decision, 2026-10-30)', () 
     expect(s.player?.iban?.masked).toBe('SA12 •••• •••• •••• 3456');
   });
 });
+
+describe('engagement modes (architecture rule 10, FR-30)', () => {
+  it('Mirror, speed round and daily claim give XP only and never change monthly results or rating', () => {
+    let s = signedIn();
+    const results = s.myResults.length;
+    const rating = s.player?.rating;
+    s = reducer(s, {
+      type: 'mirrorFinished',
+      day: '2026-10-20',
+      result: { at: '2026-10-20T10:00:00Z', score: 80, timeMs: 30000, grid: [true, false] },
+    });
+    s = reducer(s, { type: 'speedFinished', correct: 12, answered: 15 });
+    s = reducer(s, { type: 'claimDaily' });
+    expect(s.myResults.length).toBe(results);
+    expect(s.player?.rating).toBe(rating);
+    expect(s.xp.length).toBeGreaterThan(0);
+    expect(s.xp.every((g) => g.amount >= 0)).toBe(true);
+  });
+});
