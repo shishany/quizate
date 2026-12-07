@@ -54,9 +54,11 @@ export const en: Dictionary = {
     methodIntro:
       'Choose how to sign up. A mobile number is enough to play; Nafath verification is needed later for the prize ranking and payouts.',
     methodPhone: 'Sign up with a mobile number',
-    methodPhoneBody: 'Fastest: your mobile and a code, and you are playing.',
+    methodPhoneBody:
+      'Fastest: your mobile and a code, and you are playing. Ages 13+; ages 13-17 with guardian consent.',
     methodNafath: 'Sign up with Nafath',
-    methodNafathBody: 'Verified from the start, with your IBAN, ready for the prize ranking.',
+    methodNafathBody:
+      'Optional, adults 18+: verified from the start, with your IBAN, ready for the prize ranking.',
     dobLabel: 'Date of birth',
     dobHint: 'Verified with Nafath before any payout.',
     dobRequired: 'Enter your date of birth.',

@@ -67,14 +67,14 @@ export function NafathVerify({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3 rounded-xl bg-[#e9f6f1] p-3">
+      <div className="flex items-center gap-3 rounded-xl bg-info/40 p-3">
         <span
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#0e7a5a] text-sm font-bold text-white"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary text-sm font-bold text-white"
           aria-hidden
         >
           {d.signin.nafathShort}
         </span>
-        <p className="text-sm text-[#0b5a43]">{d.signin.nafathBody}</p>
+        <p className="text-sm text-brand-deep">{d.signin.nafathBody}</p>
       </div>
       <Field label={d.signin.idLabel} hint={d.signin.idHint}>
         <input
@@ -103,7 +103,7 @@ export function NafathVerify({
         <>
           <div className="rounded-xl border border-line p-4 text-center">
             <p className="text-sm text-muted">{d.signin.nafathPick}</p>
-            <p className="tabular my-2 text-4xl font-black text-[#0e7a5a]">{nafath.matchNumber}</p>
+            <p className="tabular my-2 text-4xl font-black text-primary">{nafath.matchNumber}</p>
             <p className="text-xs text-muted">
               {fill(d.signin.dobFromNafath, { date: date(`${nafath.birthDate}T12:00:00Z`) })}
             </p>
