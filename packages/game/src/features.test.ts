@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { FEATURE_FLAGS, isOn } from './features.js';
+import { type FEATURE_FLAGS, MVP_FEATURE_FLAGS, isOn } from './features.js';
 
-describe('feature flags (CR v3 section 2)', () => {
-  it('turns on only the MVP features', () => {
-    const on = Object.entries(FEATURE_FLAGS)
-      .filter(([, v]) => v)
-      .map(([k]) => k)
-      .sort();
-    expect(on).toEqual(
+const onOf = (f: Record<string, boolean>) =>
+  Object.entries(f)
+    .filter(([, v]) => v)
+    .map(([k]) => k)
+    .sort();
+
+describe('feature flags', () => {
+  it('MVP baseline (CR v3 section 2) turns on only the MVP features', () => {
+    expect(onOf(MVP_FEATURE_FLAGS)).toEqual(
       [
         'categories',
         'challenge_friend',
@@ -19,8 +21,26 @@ describe('feature flags (CR v3 section 2)', () => {
         'youth_award',
       ].sort(),
     );
-    expect(isOn('ladder')).toBe(false);
+  });
+
+  it('live flags restore the full feature set and keep membership, nafath_required, ghost rating off', () => {
+    for (const f of [
+      'ladder',
+      'mirror_challenge',
+      'speed_round',
+      'practice_bot',
+      'daily_claim',
+      'missions',
+      'nearby_matching',
+      'iban_api',
+      'locale_ur',
+    ] as const)
+      expect(isOn(f)).toBe(true);
+    for (const f of onOf(MVP_FEATURE_FLAGS))
+      expect(isOn(f as keyof typeof FEATURE_FLAGS)).toBe(true);
+    expect(isOn('membership')).toBe(false);
     expect(isOn('nafath_required')).toBe(false);
-    expect(isOn('ladder', { ladder: true })).toBe(true);
+    expect(isOn('ghost_counts_for_rating')).toBe(false);
+    expect(isOn('ladder', { ladder: false })).toBe(false);
   });
 });

@@ -1,12 +1,14 @@
 'use client';
 
-import { FEATURE_FLAGS, isOn, type FeatureFlag } from '@quizate/game';
+import { MVP_FEATURE_FLAGS, isOn, type FeatureFlag } from '@quizate/game';
 import { PhaseBadge, SCard } from '@/components/showcase/ui';
 import { useShowcase } from '@/lib/showcase/context';
 import { useS } from '@/lib/showcase/i18n';
 import { PHASE2_FLAGS, PHASE3_ITEMS, VIEW_ONLY, phaseOf, phaseRank } from '@/lib/showcase/phases';
 
-const MVP_FLAGS = (Object.keys(FEATURE_FLAGS) as FeatureFlag[]).filter((f) => FEATURE_FLAGS[f]);
+const MVP_FLAGS = (Object.keys(MVP_FEATURE_FLAGS) as FeatureFlag[]).filter(
+  (f) => MVP_FEATURE_FLAGS[f],
+);
 
 /** Features by phase. The chosen phase switches its features on for this session (showcase only). */
 export function Roadmap() {
