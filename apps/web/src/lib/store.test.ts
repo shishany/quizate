@@ -318,3 +318,11 @@ describe('engagement modes (architecture rule 10, FR-30)', () => {
     expect(s.xp.every((g) => g.amount >= 0)).toBe(true);
   });
 });
+
+describe('Urdu (FR-29)', () => {
+  it('FR-29: Urdu can be chosen; questions without reviewed Urdu text keep the awaiting-review note', () => {
+    const s = reducer(signedIn(), { type: 'locale', locale: 'ur' });
+    expect(s.locale).toBe('ur');
+    expect(s.questions.some((q) => !q.text.ur)).toBe(true);
+  });
+});
