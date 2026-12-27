@@ -42,6 +42,7 @@ export type Action =
   | { type: 'locale'; locale: Locale }
   | { type: 'reset' }
   | { type: 'monthClose' }
+  | { type: 'honoursExported' }
   | { type: 'signIn'; player: Player }
   | { type: 'signOut' }
   | { type: 'restoreAccount' }
@@ -612,6 +613,10 @@ export function reducer(state: DemoState, action: Action): DemoState {
         }),
       };
     }
+    case 'honoursExported':
+      return state.adminRole && PRIZE_ROLES.includes(state.adminRole)
+        ? { ...state, audit: audit(state, 'honours.export', 'honours', null) }
+        : state;
     case 'youthAward': {
       if (!state.adminRole || !PRIZE_ROLES.includes(state.adminRole) || !action.award.trim())
         return state;

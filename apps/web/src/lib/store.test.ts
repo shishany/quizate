@@ -362,6 +362,14 @@ describe('honours board', () => {
         });
   });
 
+  it('the CSV export is written to the audit log and changes nothing in the record', () => {
+    expect(reducer(start, { type: 'honoursExported' })).toBe(start);
+    const admin = reducer(start, { type: 'adminSignIn', role: 'prize_officer' });
+    const after = reducer(admin, { type: 'honoursExported' });
+    expect(after.audit[0]).toMatchObject({ action: 'honours.export' });
+    expect(after.honours).toBe(start.honours);
+  });
+
   it('BR-16: a month that closes is appended once and earlier entries stay as they were', () => {
     expect(closeDueMonths(start, new Date('2026-12-31T20:00:00Z'))).toBe(start);
     const next = closeDueMonths(start, new Date('2026-12-31T21:00:00Z'));

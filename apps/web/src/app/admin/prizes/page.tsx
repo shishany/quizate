@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import {
   canMarkPaid,
@@ -61,6 +62,12 @@ export default function PrizesPage() {
       <div className="flex items-center gap-2">
         <h1 className="text-2xl font-bold">{d.prizes.title}</h1>
         <Badge tone="violet">{d.common.sample}</Badge>
+        <Link
+          href="/admin/prizes/honours"
+          className="ms-auto rounded-full bg-highlight/30 px-3 py-1.5 text-sm font-bold text-gold-ink hover:bg-highlight/50"
+        >
+          <span aria-hidden>★</span> {d.honours.title}
+        </Link>
       </div>
       <Notice tone="gold">{d.prizes.locked}</Notice>
 
