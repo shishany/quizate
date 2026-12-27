@@ -1,5 +1,5 @@
 'use client';
-import { canPlay, isOn } from '@quizate/game';
+import { canPlay } from '@quizate/game';
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -15,6 +15,7 @@ import {
 import { Badge, Card, Notice, Progress, Stat } from '@/components/ui';
 import { useT } from '@/i18n';
 import { ENG, ROMAN } from '@/lib/engagement';
+import { useEdition } from '@/lib/edition-context';
 import { useBoard } from '@/lib/standings';
 import { useStore } from '@/lib/store';
 
@@ -23,12 +24,16 @@ export default function Home() {
   const { d, fill, num, date, pick } = useT();
   const { me } = useBoard();
   const e = useEngagement();
+  const { on, full } = useEdition();
   const cfg = state.config;
   const now = new Date();
   const history = state.myResults.map((r) => ({ at: r.at, opponentId: r.opponentId }));
   const limits = rankedAllowed(history, state.abandons, now, cfg);
+  // Nafath belongs to the full edition; in the MVP edition an admin checks the ID and IBAN at payout (BR-15).
   const needsIban =
-    state.ibanRequiredAt === 'ranked' && !(state.player?.identityVerifiedAt && state.player.iban);
+    full &&
+    state.ibanRequiredAt === 'ranked' &&
+    !(state.player?.identityVerifiedAt && state.player.iban);
   const left = rankedLeftToday(history, now, cfg);
   // Youth (13-17) qualify for the youth award at 30 matches; adults for prizes at 60.
   const need =
@@ -52,8 +57,8 @@ export default function Home() {
       <h1 className="text-2xl font-bold">
         {fill(d.home.greeting, { name: state.player?.name ?? '' })}
       </h1>
-      <EngagementBar />
-      {!(state.player?.identityVerifiedAt && state.player.iban) && (
+      {full && <EngagementBar />}
+      {full && !(state.player?.identityVerifiedAt && state.player.iban) && (
         <Link
           href="/play/profile#verify"
           className="flex items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-info/40 p-4 text-brand-deep"
@@ -67,12 +72,12 @@ export default function Home() {
           </span>
         </Link>
       )}
-      {isOn('daily_claim') && <DailyClaim />}
+      {on('daily_claim') && <DailyClaim />}
 
       <Card
         title={d.home.monthTitle}
         action={
-          isOn('ladder') && (
+          on('ladder') && (
             <Link
               href="/play/ladder"
               className="rounded-full bg-gold/15 px-3 py-1 text-xs font-bold text-gold-ink hover:bg-gold/25"
@@ -149,15 +154,29 @@ export default function Home() {
 
       <ModeCard
         title={d.home.rankedTitle}
-        body={d.home.rankedBody}
+        body={on('nearby_matching') ? d.home.rankedBody : d.edition.mvpRankedBody}
         meta={fill(d.home.rankedLeft, { n: num(left), max: num(cfg.dailyRankedLimit) })}
         href="/play/ranked"
         accent="brand"
         disabled={Boolean(blocked)}
         blocked={blocked}
       />
-      {isOn('mirror_challenge') && <MirrorCard />}
-      {isOn('practice_bot') && (
+      <Link
+        href="/play/honours"
+        className="flex items-center justify-between gap-3 rounded-2xl border border-highlight bg-highlight/15 p-4"
+      >
+        <span>
+          <span className="block font-bold">
+            <span aria-hidden>★</span> {d.honours.title}
+          </span>
+          <span className="block text-sm text-muted">{d.honours.cardBody}</span>
+        </span>
+        <span className="shrink-0 rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-white">
+          {d.honours.open}
+        </span>
+      </Link>
+      {on('mirror_challenge') && <MirrorCard />}
+      {on('practice_bot') && (
         <ModeCard
           title={d.home.practiceTitle}
           body={d.home.practiceBody}
@@ -165,7 +184,7 @@ export default function Home() {
           accent="ok"
         />
       )}
-      {isOn('speed_round') && (
+      {on('speed_round') && (
         <ModeCard
           title={d.home.speedTitle}
           body={fill(d.home.speedBody, { s: num(cfg.speedRound.seconds) })}
@@ -174,8 +193,8 @@ export default function Home() {
           accent="gold"
         />
       )}
-      {isOn('missions') && <Missions />}
-      <QuestionOfDay />
+      {on('missions') && <Missions />}
+      {full && <QuestionOfDay />}
     </div>
   );
 }

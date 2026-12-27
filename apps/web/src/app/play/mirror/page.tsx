@@ -7,7 +7,7 @@ import { Badge, Button, Card } from '@/components/ui';
 import { useT } from '@/i18n';
 import { ENG } from '@/lib/engagement';
 import { productName } from '@/lib/product';
-import { SAMPLE_PLAYERS } from '@/lib/sample';
+import { sampleMirrorDay } from '@/lib/board';
 import { useStore } from '@/lib/store';
 import type { MirrorResult } from '@/lib/types';
 import type { BiText } from '@/data/questions';
@@ -106,20 +106,7 @@ export default function MirrorPage() {
 
   // The daily board: sample players' results for today, the same for everyone, plus yours.
   const board = useMemo(() => {
-    const rng = seededRng(daySeed(now, 11));
-    const rows = SAMPLE_PLAYERS.slice(0, 24).map((p) => {
-      const correct = Math.min(
-        10,
-        Math.max(2, Math.round(4 + rng() * 6 + (p.rating - 1200) / 200)),
-      );
-      return {
-        id: p.id,
-        name: p.name,
-        score: correct * cfg.pointsPerCorrect,
-        timeMs: Math.round(30_000 + rng() * 70_000),
-        me: false,
-      };
-    });
+    const rows = sampleMirrorDay(now, cfg).map((r) => ({ ...r, me: false }));
     if (done)
       rows.push({
         id: 'me',
@@ -129,7 +116,7 @@ export default function MirrorPage() {
         me: true,
       });
     return rows.sort((a, b) => b.score - a.score || a.timeMs - b.timeMs);
-  }, [day, done, cfg.pointsPerCorrect, state.player?.name]);
+  }, [day, done, cfg, state.player?.name]);
 
   async function share() {
     if (!done) return;

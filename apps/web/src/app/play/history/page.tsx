@@ -2,23 +2,27 @@
 
 import { Badge, Card } from '@/components/ui';
 import { useT } from '@/i18n';
+import { useEdition } from '@/lib/edition-context';
 import { useStore } from '@/lib/store';
 
 export default function HistoryPage() {
   const { state } = useStore();
   const { d, fill, num, pick, date } = useT();
+  const { full } = useEdition();
+  // The account is shared by both editions: the MVP edition lists its 1v1 matches only.
+  const matches = full ? state.matches : state.matches.filter((m) => m.mode === 'ranked');
 
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{d.history.title}</h1>
-      {state.matches.length === 0 ? (
+      {matches.length === 0 ? (
         <Card>
           <p className="text-muted">{d.history.empty}</p>
         </Card>
       ) : (
         <Card className="p-0 sm:p-0">
           <ul className="divide-y divide-line">
-            {state.matches.map((m) => {
+            {matches.map((m) => {
               const key = m.forfeit ? 'forfeit' : (m.outcome ?? 'done');
               const tone =
                 key === 'win' ? 'ok' : key === 'draw' || key === 'done' ? 'brand' : 'bad';

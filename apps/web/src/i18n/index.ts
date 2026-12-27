@@ -62,9 +62,19 @@ export function useT() {
       }),
     [locale],
   );
+  /** 'YYYY-MM' as a month name and year. */
+  const monthName = useCallback(
+    (month: string) =>
+      new Date(`${month}-15T12:00:00Z`).toLocaleDateString(DATE_LOCALE[locale], {
+        timeZone: 'Asia/Riyadh',
+        month: 'long',
+        year: 'numeric',
+      }),
+    [locale],
+  );
   const pick = useCallback(
     (text: { ar: string; en: string; ur?: string }) => pickText(text, locale),
     [locale],
   );
-  return { d, locale, fill, num, date, pick };
+  return { d, locale, fill, num, date, monthName, pick };
 }

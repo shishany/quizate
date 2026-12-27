@@ -1,6 +1,7 @@
 import type {
   DistanceBand,
   GameConfig,
+  HonoursEntry,
   Outcome,
   RankedResult,
   SelectableQuestion,
@@ -208,6 +209,8 @@ export interface DemoState {
   audit: AuditEntry[];
   /** CR v3 section 9: payout reviews, keyed `<month>:<playerId>`. Every move is also in `audit`. */
   payouts: Record<string, PayoutRecord>;
+  /** Honours board: append-only, one closing entry per month plus any corrections (architecture rule 2). */
+  honours: HonoursEntry[];
   /** CR v3 section 9: in-kind youth awards recorded by an admin. No cash fields. */
   youthAwards: YouthAward[];
   adminRole: AdminRole | null;

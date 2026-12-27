@@ -20,6 +20,7 @@ import {
 } from '@quizate/game';
 import { ADMIN_USERS, STATE_VERSION, STORAGE_KEY, initialState } from './sample';
 import { ENG, ROAD, missionProgress, missionsFor, xpGrant } from './engagement';
+import { closeDueMonths } from './honours';
 import type {
   AdminRole,
   LedgerEntry,
@@ -40,6 +41,8 @@ export type Action =
   | { type: 'hydrate'; state: DemoState }
   | { type: 'locale'; locale: Locale }
   | { type: 'reset' }
+  | { type: 'monthClose' }
+  | { type: 'honoursExported' }
   | { type: 'signIn'; player: Player }
   | { type: 'signOut' }
   | { type: 'restoreAccount' }
@@ -193,14 +196,16 @@ export function questionActionAllowed(
 export function reducer(state: DemoState, action: Action): DemoState {
   switch (action.type) {
     case 'hydrate':
-      return action.state;
+      return closeDueMonths(action.state);
+    case 'monthClose':
+      return closeDueMonths(state);
     case 'locale':
       // Urdu (FR-29) follows flag locale_ur: on in the full set, off in the MVP baseline.
       return action.locale === 'ur' && !isOn('locale_ur')
         ? state
         : { ...state, locale: action.locale };
     case 'reset':
-      return { ...initialState(), locale: state.locale };
+      return closeDueMonths({ ...initialState(), locale: state.locale });
     case 'signIn':
       return { ...state, player: action.player, savedAccount: action.player };
     case 'signOut':
@@ -608,6 +613,10 @@ export function reducer(state: DemoState, action: Action): DemoState {
         }),
       };
     }
+    case 'honoursExported':
+      return state.adminRole && PRIZE_ROLES.includes(state.adminRole)
+        ? { ...state, audit: audit(state, 'honours.export', 'honours', null) }
+        : state;
     case 'youthAward': {
       if (!state.adminRole || !PRIZE_ROLES.includes(state.adminRole) || !action.award.trim())
         return state;
@@ -658,12 +667,35 @@ export function reducer(state: DemoState, action: Action): DemoState {
   }
 }
 
+/**
+ * Reads a saved state. Version 7 is carried over: settings an admin cannot edit come from the current defaults, so a
+ * browser that saved before nearby matching returned does not keep the old search steps.
+ */
+export function restore(raw: string): DemoState | null {
+  const parsed = JSON.parse(raw) as DemoState;
+  if (parsed.version === STATE_VERSION) return parsed;
+  if (parsed.version !== 7) return null;
+  const fresh = initialState();
+  const config = structuredClone(fresh.config);
+  return {
+    ...fresh,
+    ...parsed,
+    version: STATE_VERSION,
+    config: {
+      ...config,
+      ...parsed.config,
+      matchmaking: config.matchmaking,
+      matchmakingRatingOnly: config.matchmakingRatingOnly,
+    },
+  };
+}
+
 function load(): DemoState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as DemoState;
-      if (parsed.version === STATE_VERSION)
+      const parsed = restore(raw);
+      if (parsed)
         return parsed.locale === 'ur' && !isOn('locale_ur') ? { ...parsed, locale: 'ar' } : parsed;
     }
   } catch {
@@ -699,6 +731,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = state.locale;
     document.documentElement.dir = state.locale === 'en' ? 'ltr' : 'rtl';
   }, [state, ready]);
+
+  // A page left open past the end of the month still records its winners (BR-16).
+  useEffect(() => {
+    const id = setInterval(() => dispatch({ type: 'monthClose' }), 60_000);
+    return () => clearInterval(id);
+  }, []);
 
   const value = useMemo(() => ({ state, dispatch, ready }), [state, ready]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

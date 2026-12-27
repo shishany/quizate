@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { AnswerRecord } from '@quizate/game';
 import { initialState, SAMPLE_PLAYERS } from './sample';
 import { settle, type SettleInput } from './settle';
-import { reducer } from './store';
+import { closeDueMonths } from './honours';
+import { reducer, restore } from './store';
 import type { DemoState, Player } from './types';
 
 const player: Player = {
@@ -324,5 +325,55 @@ describe('Urdu (FR-29)', () => {
     const s = reducer(signedIn(), { type: 'locale', locale: 'ur' });
     expect(s.locale).toBe('ur');
     expect(s.questions.some((q) => !q.text.ur)).toBe(true);
+  });
+});
+
+describe('saved state', () => {
+  it('carries a version 7 save over and drops its old search steps', () => {
+    const old = { ...signedIn(), version: 7 };
+    old.config = { ...old.config, monthlyCap: 42, matchmaking: [] };
+    const s = restore(JSON.stringify(old));
+    expect(s?.player?.id).toBe('me');
+    expect(s?.config.monthlyCap).toBe(42);
+    expect(s?.config.matchmaking[0]?.maxKm).toBe(10);
+    expect(restore(JSON.stringify({ ...old, version: 6 }))).toBeNull();
+  });
+});
+
+describe('honours board', () => {
+  const start = closeDueMonths(signedIn(), new Date('2026-12-27T10:00:00Z'));
+
+  it('starts with three closed months of sample winners, all with ten cash places and three youth awards', () => {
+    expect(start.honours.map((h) => h.month)).toEqual(['2026-09', '2026-10', '2026-11']);
+    for (const h of start.honours) {
+      expect(h.cash).toHaveLength(10);
+      expect(h.youth).toHaveLength(3);
+      expect(h.ladder.length).toBeGreaterThan(0);
+      expect(h.mirror).not.toBeNull();
+    }
+  });
+
+  it('BR-15: cash winners are cash-eligible adults and never youth', () => {
+    for (const h of start.honours)
+      for (const c of h.cash)
+        expect(SAMPLE_PLAYERS.find((p) => p.id === c.playerId)).toMatchObject({
+          ageGroup: 'adult',
+          cashEligible: true,
+        });
+  });
+
+  it('the CSV export is written to the audit log and changes nothing in the record', () => {
+    expect(reducer(start, { type: 'honoursExported' })).toBe(start);
+    const admin = reducer(start, { type: 'adminSignIn', role: 'prize_officer' });
+    const after = reducer(admin, { type: 'honoursExported' });
+    expect(after.audit[0]).toMatchObject({ action: 'honours.export' });
+    expect(after.honours).toBe(start.honours);
+  });
+
+  it('BR-16: a month that closes is appended once and earlier entries stay as they were', () => {
+    expect(closeDueMonths(start, new Date('2026-12-31T20:00:00Z'))).toBe(start);
+    const next = closeDueMonths(start, new Date('2026-12-31T21:00:00Z'));
+    expect(next.honours.map((h) => h.month).at(-1)).toBe('2026-12');
+    expect(next.honours.slice(0, 3)).toEqual(start.honours);
   });
 });

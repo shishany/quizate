@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { LangToggle, Loading, ProductMark, SampleChip } from '@/components/ui';
 import { useT } from '@/i18n';
+import { CHOOSER_PATH } from '@/lib/edition';
 import { productName } from '@/lib/product';
 import { useStore } from '@/lib/store';
 
@@ -33,7 +34,7 @@ export default function Landing() {
 
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           <PortalCard
-            href="/play"
+            href={CHOOSER_PATH}
             title={d.landing.playerTitle}
             body={d.landing.playerBody}
             cta={d.landing.playerCta}

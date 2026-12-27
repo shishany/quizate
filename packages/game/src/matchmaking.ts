@@ -2,6 +2,10 @@ import type { GameConfig, MatchmakingStep } from './config.js';
 
 export type DistanceBand = 'under10' | 'from10to50' | 'sameCity' | 'saudi';
 
+/** The search steps to use: nearest first with `nearby_matching`, else rating only across the Kingdom. */
+export const matchingConfig = (cfg: GameConfig, nearby: boolean): GameConfig =>
+  nearby ? cfg : { ...cfg, matchmaking: cfg.matchmakingRatingOnly };
+
 /** BRD section 4: the search rule in force after waiting this long. */
 export function searchStep(
   waitSeconds: number,

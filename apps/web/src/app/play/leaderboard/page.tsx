@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { Badge, Card, Notice, Tabs } from '@/components/ui';
 import { useT } from '@/i18n';
@@ -26,7 +27,15 @@ export default function LeaderboardPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{d.lb.title}</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">{d.lb.title}</h1>
+        <Link
+          href="/play/honours"
+          className="rounded-full bg-highlight/30 px-3 py-1.5 text-sm font-bold text-gold-ink hover:bg-highlight/50"
+        >
+          <span aria-hidden>★</span> {d.honours.title}
+        </Link>
+      </div>
       <Tabs
         value={tab}
         onChange={setTab}

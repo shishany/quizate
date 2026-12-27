@@ -1,23 +1,22 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import {
   canMarkPaid,
   halalasToSar,
-  monthlyPoolHalalas,
+  monthCloseAt,
   payoutQueue,
   prizePoolHalalas,
-  scaledPrizeTable,
   type CheckFailure,
   type PayoutStatus,
   type QueuePlace,
 } from '@quizate/game';
 import { Badge, Button, Card, Notice } from '@/components/ui';
 import { useT } from '@/i18n';
-import { sampleCampaigns } from '@/data/sponsors';
+import { previousMonth, scaledPrizes } from '@/lib/honours';
 import { useBoard, type BoardRow } from '@/lib/standings';
 import { useStore } from '@/lib/store';
-import { fundingForMonth } from '@/lib/sponsorship';
 
 const TONE: Record<PayoutStatus, 'warn' | 'brand' | 'ok'> = {
   id_check_pending: 'warn',
@@ -26,12 +25,6 @@ const TONE: Record<PayoutStatus, 'warn' | 'brand' | 'ok'> = {
 };
 
 const FAILURES: CheckFailure[] = ['id_mismatch', 'iban_name_mismatch', 'under_18'];
-
-/** The month that has closed: the queue is built for it (owner decision, 15 Nov 2026). */
-function lastMonthClose(now: Date): Date {
-  const riyadh = new Date(now.getTime() + 3 * 3_600_000);
-  return new Date(Date.UTC(riyadh.getUTCFullYear(), riyadh.getUTCMonth(), 1) - 3 * 3_600_000 - 1);
-}
 
 /**
  * CR v3 section 9: prize pool from sponsor funding, scaled table, payout queue with manual review, youth in-kind
@@ -42,17 +35,11 @@ export default function PrizesPage() {
   const { state } = useStore();
   const { d, num, fill, pick, date } = useT();
   const now = new Date();
-  const close = lastMonthClose(now);
+  /** The month that has closed: the queue is built for it (owner decision, 15 Nov 2026). */
+  const close = monthCloseAt(previousMonth(now));
   const { month, rows } = useBoard(close);
   const table = state.config.prizeTableHalalas;
-  const funding = fundingForMonth(
-    sampleCampaigns(close, state.campaignPrices, state.config.sponsor.defaultPricePer1000Halalas),
-    state.sponsorEvents,
-    month,
-    close,
-  );
-  const pool = monthlyPoolHalalas(table, funding);
-  const scaled = scaledPrizeTable(table, pool);
+  const { funding, pool, scaled } = scaledPrizes(state, month, close);
   const checks = new Map(
     Object.values(state.payouts)
       .filter((p) => p.month === month)
@@ -75,6 +62,12 @@ export default function PrizesPage() {
       <div className="flex items-center gap-2">
         <h1 className="text-2xl font-bold">{d.prizes.title}</h1>
         <Badge tone="violet">{d.common.sample}</Badge>
+        <Link
+          href="/admin/prizes/honours"
+          className="ms-auto rounded-full bg-highlight/30 px-3 py-1.5 text-sm font-bold text-gold-ink hover:bg-highlight/50"
+        >
+          <span aria-hidden>★</span> {d.honours.title}
+        </Link>
       </div>
       <Notice tone="gold">{d.prizes.locked}</Notice>
 
