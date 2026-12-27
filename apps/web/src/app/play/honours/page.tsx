@@ -64,8 +64,8 @@ export default function HonoursPage() {
             <ol className="-mx-4 divide-y divide-line">
               {rows.slice(0, 10).map((r) => (
                 <HonourRow key={r.playerId} rank={r.rank} title={pick(r.name)} me={r.me}>
-                  <span className="tabular">{num(r.points, 1)}</span>{' '}
-                  <span className="text-xs font-normal text-muted">{d.common.pts}</span>
+                  <span className="tabular">{num(r.rating)}</span>{' '}
+                  <span className="text-xs font-normal text-muted">{d.lb.rating}</span>
                 </HonourRow>
               ))}
             </ol>
