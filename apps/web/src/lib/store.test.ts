@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AnswerRecord } from '@quizate/game';
 import { initialState, SAMPLE_PLAYERS } from './sample';
 import { settle, type SettleInput } from './settle';
+import { closeDueMonths } from './honours';
 import { reducer, restore } from './store';
 import type { DemoState, Player } from './types';
 
@@ -336,5 +337,35 @@ describe('saved state', () => {
     expect(s?.config.monthlyCap).toBe(42);
     expect(s?.config.matchmaking[0]?.maxKm).toBe(10);
     expect(restore(JSON.stringify({ ...old, version: 6 }))).toBeNull();
+  });
+});
+
+describe('honours board', () => {
+  const start = closeDueMonths(signedIn(), new Date('2026-12-27T10:00:00Z'));
+
+  it('starts with three closed months of sample winners, all with ten cash places and three youth awards', () => {
+    expect(start.honours.map((h) => h.month)).toEqual(['2026-09', '2026-10', '2026-11']);
+    for (const h of start.honours) {
+      expect(h.cash).toHaveLength(10);
+      expect(h.youth).toHaveLength(3);
+      expect(h.ladder.length).toBeGreaterThan(0);
+      expect(h.mirror).not.toBeNull();
+    }
+  });
+
+  it('BR-15: cash winners are cash-eligible adults and never youth', () => {
+    for (const h of start.honours)
+      for (const c of h.cash)
+        expect(SAMPLE_PLAYERS.find((p) => p.id === c.playerId)).toMatchObject({
+          ageGroup: 'adult',
+          cashEligible: true,
+        });
+  });
+
+  it('BR-16: a month that closes is appended once and earlier entries stay as they were', () => {
+    expect(closeDueMonths(start, new Date('2026-12-31T20:00:00Z'))).toBe(start);
+    const next = closeDueMonths(start, new Date('2026-12-31T21:00:00Z'));
+    expect(next.honours.map((h) => h.month).at(-1)).toBe('2026-12');
+    expect(next.honours.slice(0, 3)).toEqual(start.honours);
   });
 });

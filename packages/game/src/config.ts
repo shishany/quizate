@@ -54,6 +54,8 @@ export interface GameConfig {
    * in kind and entered by an admin per month: no cash fields, no amounts in configuration.
    */
   youthAwardSlots: number;
+  /** BR-16: results are provisional through the fraud review and the appeal window. */
+  monthClose: { reviewDays: number; appealHours: number };
   /**
    * Owner decision 15 Nov 2026: a billable view is a sponsored question shown on screen for at least `billableViewMs`.
    * Campaign price per 1,000 billable views is set per campaign in admin; `defaultPricePer1000Halalas` is the default.
@@ -108,6 +110,7 @@ export const DEFAULT_CONFIG: GameConfig = {
   fairPlay: { minHumanMs: 800, maxFastAnswers: 2 },
   speedRound: { seconds: 60 },
   youthAwardSlots: 3,
+  monthClose: { reviewDays: 3, appealHours: 48 },
   sponsor: { billableViewMs: 3000, defaultPricePer1000Halalas: 4000 },
   prizeTableHalalas: [5000, 4000, 3000, 2000, 1000, 500, 400, 300, 200, 100].map(
     (sar) => sar * 100,

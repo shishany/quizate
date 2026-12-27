@@ -61,22 +61,23 @@ export const CITIES: City[] = [
 
 export const cityById = (id: string) => CITIES.find((c) => c.id === id) ?? (CITIES[0] as City);
 
+/** Saudi first names, as nicknames. */
 const NAMES: [string, string][] = [
-  ['صقر الرياض', 'Riyadh Falcon'],
-  ['نجمة جدة', 'Jeddah Star'],
-  ['أبو فهد', 'Abu Fahad'],
+  ['فيصل', 'Faisal'],
+  ['لطيفة', 'Latifa'],
+  ['فهد', 'Fahad'],
   ['ريم', 'Reem'],
-  ['المحلل', 'The Analyst'],
+  ['عبدالعزيز', 'Abdulaziz'],
   ['سلطان', 'Sultan'],
   ['لمى', 'Lama'],
-  ['عبقري الخبر', 'Khobar Genius'],
+  ['صالح', 'Saleh'],
   ['نورة', 'Noura'],
   ['فارس', 'Fares'],
   ['جود', 'Joud'],
   ['تركي', 'Turki'],
   ['هيا', 'Haya'],
   ['بدر', 'Badr'],
-  ['غيمة', 'Ghaima'],
+  ['غادة', 'Ghada'],
   ['ماجد', 'Majed'],
   ['دانة', 'Dana'],
   ['مشعل', 'Mishal'],
@@ -372,6 +373,7 @@ export function initialState(now = new Date()): DemoState {
     audit: [],
     payouts: {},
     youthAwards: [],
+    honours: [],
     adminRole: null,
     sponsorTally: { impressions: 0, answers: 0, correct: 0 },
     sponsorEvents: [],

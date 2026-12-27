@@ -161,6 +161,20 @@ export default function Home() {
         disabled={Boolean(blocked)}
         blocked={blocked}
       />
+      <Link
+        href="/play/honours"
+        className="flex items-center justify-between gap-3 rounded-2xl border border-highlight bg-highlight/15 p-4"
+      >
+        <span>
+          <span className="block font-bold">
+            <span aria-hidden>★</span> {d.honours.title}
+          </span>
+          <span className="block text-sm text-muted">{d.honours.cardBody}</span>
+        </span>
+        <span className="shrink-0 rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-white">
+          {d.honours.open}
+        </span>
+      </Link>
       {on('mirror_challenge') && <MirrorCard />}
       {on('practice_bot') && (
         <ModeCard
