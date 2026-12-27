@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG as cfg } from './config.js';
 import { ghostDue, inviteCode, isInviteCode, pickGhost } from './ghost.js';
-import { searchStep } from './matchmaking.js';
+import { matchingConfig, searchStep } from './matchmaking.js';
 import { seededRng } from './rng.js';
 
 describe('matching (CR v3 section 7)', () => {
@@ -14,6 +14,14 @@ describe('matching (CR v3 section 7)', () => {
       maxKm: null,
       sameCity: false,
     });
+  });
+  it('FR-05 without nearby matching (MVP edition): rating only, ±100 widening by 100 every 5 s', () => {
+    const mvp = matchingConfig(cfg, false);
+    expect([0, 5, 10, 15].map((t) => searchStep(t, mvp).step.ratingBand)).toEqual([
+      100, 200, 300, 400,
+    ]);
+    expect(mvp.matchmaking.every((s) => s.maxKm === null && !s.sameCity)).toBe(true);
+    expect(matchingConfig(cfg, true)).toBe(cfg);
   });
   it('offers a ghost after 20 s, replaying the closest-rated recording', () => {
     expect(ghostDue(19.9, cfg)).toBe(false);

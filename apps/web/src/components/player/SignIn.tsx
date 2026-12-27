@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { Badge, Button, Card, LangToggle, Notice, ProductMark, SampleChip } from '@/components/ui';
+import { EditionChip } from '@/components/player/Edition';
 import { useT } from '@/i18n';
 import { Field, IbanVerify, NafathVerify, inputClass } from '@/components/player/Verify';
 import { maskNationalId, nationalIdValid } from '@/lib/identity';
@@ -9,6 +10,7 @@ import { AGE, signupAge } from '@quizate/game';
 import { displayNameValid } from '@/lib/moderation';
 import { productName } from '@/lib/product';
 import { CITIES, SAMPLE_CODE } from '@/lib/sample';
+import { useEdition } from '@/lib/edition-context';
 import { useStore } from '@/lib/store';
 import type { Player } from '@/lib/types';
 
@@ -57,10 +59,15 @@ function AuthShell({ children }: { children: ReactNode }) {
       <div className="mb-6 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <ProductMark />
-          <span className="text-lg font-bold">{productName(locale)}</span>
-          <SampleChip />
+          <div className="flex flex-col items-start gap-0.5">
+            <span className="font-bold leading-tight">{productName(locale)}</span>
+            <EditionChip />
+          </div>
         </div>
-        <LangToggle />
+        <div className="flex items-center gap-2">
+          <SampleChip />
+          <LangToggle />
+        </div>
       </div>
       <Card>{children}</Card>
       <p className="mt-4 text-center text-xs text-muted">{d.common.sampleTip}</p>
@@ -72,6 +79,7 @@ function AuthShell({ children }: { children: ReactNode }) {
 function ReturningSignIn({ onNew }: { onNew: () => void }) {
   const { state, dispatch } = useStore();
   const { d, fill } = useT();
+  const { full } = useEdition();
   const [by, setBy] = useState<'phone' | 'nafath'>('phone');
   const [phone, setPhone] = useState('');
   const [nid, setNid] = useState('');
@@ -106,7 +114,7 @@ function ReturningSignIn({ onNew }: { onNew: () => void }) {
           <p className="text-sm text-muted">{fill(d.signin.savedHint, { name: saved.name })}</p>
         )}
       </div>
-      <div className="flex gap-2">
+      <div className={full ? 'flex gap-2' : 'hidden'}>
         {(['phone', 'nafath'] as const).map((b) => (
           <button
             key={b}
@@ -200,9 +208,12 @@ const STEPS: Record<Method, Step[]> = {
 function Register() {
   const { state, dispatch } = useStore();
   const { d, fill, pick } = useT();
-  const forceNafath = state.ibanRequiredAt === 'signup';
-  const [method, setMethod] = useState<Method | null>(forceNafath ? 'nafath' : null);
-  const [step, setStep] = useState<Step>(forceNafath ? 'nafath' : 'method');
+  const { full, on } = useEdition();
+  const forceNafath = full && state.ibanRequiredAt === 'signup';
+  // The MVP edition signs up by mobile number only.
+  const first = forceNafath ? 'nafath' : full ? null : 'phone';
+  const [method, setMethod] = useState<Method | null>(first);
+  const [step, setStep] = useState<Step>(first ?? 'method');
   const [error, setError] = useState('');
   const now = new Date();
 
@@ -410,7 +421,7 @@ function Register() {
             />
           </Field>
           {!identity && (
-            <Field label={d.signin.dobLabel} hint={d.signin.dobHint}>
+            <Field label={d.signin.dobLabel} hint={full ? d.signin.dobHint : d.edition.mvpDobHint}>
               <input
                 className={inputClass}
                 type="date"
@@ -486,7 +497,9 @@ function Register() {
 
       {step === 'consents' && (
         <div className="space-y-4">
-          {!identity && <Notice>{d.signin.verifyLaterNote}</Notice>}
+          {!identity && (
+            <Notice>{full ? d.signin.verifyLaterNote : d.edition.mvpVerifyLater}</Notice>
+          )}
           <fieldset className="space-y-2.5">
             <legend className="mb-1 text-sm font-medium">{d.signin.consentsTitle}</legend>
             {(
@@ -496,17 +509,20 @@ function Register() {
                 ['location', d.signin.consentLocation],
                 ['marketing', d.signin.consentMarketing],
               ] as const
-            ).map(([key, label]) => (
-              <label key={key} className="flex items-start gap-2.5 text-sm">
-                <input
-                  type="checkbox"
-                  className="mt-1 h-4 w-4 accent-brand"
-                  checked={consents[key]}
-                  onChange={(e) => setConsents({ ...consents, [key]: e.target.checked })}
-                />
-                <span>{label}</span>
-              </label>
-            ))}
+            )
+              // Location is only used by nearby matching.
+              .filter(([key]) => key !== 'location' || on('nearby_matching'))
+              .map(([key, label]) => (
+                <label key={key} className="flex items-start gap-2.5 text-sm">
+                  <input
+                    type="checkbox"
+                    className="mt-1 h-4 w-4 accent-brand"
+                    checked={consents[key]}
+                    onChange={(e) => setConsents({ ...consents, [key]: e.target.checked })}
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
           </fieldset>
           <Button className="w-full" size="lg" onClick={create}>
             {d.signin.create}
@@ -514,7 +530,7 @@ function Register() {
         </div>
       )}
 
-      {method && !forceNafath && step !== 'consents' && (
+      {method && full && !forceNafath && step !== 'consents' && (
         <button
           type="button"
           className="mt-3 text-xs font-semibold text-muted"

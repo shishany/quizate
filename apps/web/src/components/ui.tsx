@@ -1,9 +1,9 @@
 'use client';
 
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
-import { isOn } from '@quizate/game';
 import { LANGUAGE_NAMES, useT } from '@/i18n';
 import type { Locale } from '@/lib/types';
+import { useEdition } from '@/lib/edition-context';
 import { useStore } from '@/lib/store';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
@@ -107,7 +107,9 @@ export function SampleChip() {
   );
 }
 
-export function LangToggle({ className = '' }: { className?: string }) {
+/** Urdu follows the edition's flag inside /play; `all` lists every language (the edition chooser). */
+export function LangToggle({ className = '', all = false }: { className?: string; all?: boolean }) {
+  const { on } = useEdition();
   const { state, dispatch } = useStore();
   const { d } = useT();
   return (
@@ -117,7 +119,7 @@ export function LangToggle({ className = '' }: { className?: string }) {
       className={`inline-flex rounded-full border border-line bg-white p-0.5 ${className}`}
     >
       {(Object.keys(LANGUAGE_NAMES) as Locale[])
-        .filter((l) => l !== 'ur' || isOn('locale_ur'))
+        .filter((l) => all || l !== 'ur' || on('locale_ur'))
         .map((l) => (
           <button
             key={l}

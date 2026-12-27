@@ -15,7 +15,7 @@ import {
   inviteCode,
   isInviteCode,
   pickGhost,
-  isOn,
+  matchingConfig,
   MATCH_CATEGORIES,
   questionsInCategory,
   type MatchCategoryId,
@@ -31,6 +31,7 @@ import { useT } from '@/i18n';
 import { live } from '@/lib/live';
 import { SAMPLE_PLAYERS, cityById } from '@/lib/sample';
 import { settle } from '@/lib/settle';
+import { useEdition } from '@/lib/edition-context';
 import { useStore } from '@/lib/store';
 import type { MatchSummary, Question, SamplePlayer } from '@/lib/types';
 import { toMonthlyScale } from '@/lib/sample';
@@ -55,7 +56,9 @@ export default function RankedPage() {
   const { state, dispatch } = useStore();
   const { d, fill, num, pick, date } = useT();
   const router = useRouter();
-  const cfg = state.config;
+  const { on, full } = useEdition();
+  const nearby = on('nearby_matching');
+  const cfg = useMemo(() => matchingConfig(state.config, nearby), [state.config, nearby]);
   const player = state.player;
   const [phase, setPhase] = useState<Phase>({ kind: 'setup' });
   const [useLocation, setUseLocation] = useState(false);
@@ -84,8 +87,9 @@ export default function RankedPage() {
   );
   const limits = rankedAllowed(history, state.abandons, new Date(), cfg);
   // FR-04: when configured, ranked play needs a Nafath-verified identity and a verified IBAN first.
+  // Nafath belongs to the full edition only.
   const needsVerification =
-    state.ibanRequiredAt === 'ranked' && !(player?.identityVerifiedAt && player.iban);
+    full && state.ibanRequiredAt === 'ranked' && !(player?.identityVerifiedAt && player.iban);
   const allowed =
     player && !canPlay(player)
       ? ({ ok: false, reason: 'GUARDIAN' } as const)
@@ -109,7 +113,7 @@ export default function RankedPage() {
         id: a.p.id,
         rating: toMonthlyScale(a.p.rating, cfg),
         cityId: a.p.cityId,
-        location: isOn('nearby_matching') ? a.p.location : null,
+        location: nearby ? a.p.location : null,
       }));
     const me: QueueEntry = {
       id: player.id,
@@ -121,7 +125,7 @@ export default function RankedPage() {
     if (hit) {
       const opponent = SAMPLE_PLAYERS.find((p) => p.id === hit.opponent.id) as SamplePlayer;
       setPhase({ kind: 'found', opponent, band: hit.band, foundAt: Date.now() });
-    } else if (isOn('ghost_opponent') && ghostDue(waited, cfg)) {
+    } else if (on('ghost_opponent') && ghostDue(waited, cfg)) {
       // CR v3 section 7: replay a stored real match of similar rating. The sample version has no stored matches, so
       // the closest-rated sample player's play is generated; the match server replays real recordings.
       const recordings = SAMPLE_PLAYERS.map((p) => ({
@@ -273,7 +277,9 @@ export default function RankedPage() {
         questions={phase.questions}
         mine={phase.mine}
         onAgain={() => setPhase({ kind: 'setup' })}
-        onRematch={oppId ? () => router.push(`/play/practice?opp=${oppId}`) : undefined}
+        onRematch={
+          oppId && on('practice_bot') ? () => router.push(`/play/practice?opp=${oppId}`) : undefined
+        }
       />
     );
   }
@@ -306,7 +312,7 @@ export default function RankedPage() {
 
       {phase.kind === 'setup' && allowed.ok && (
         <Card>
-          {isOn('categories') && (
+          {on('categories') && (
             <fieldset className="mb-4">
               <legend className="mb-2 font-medium">{d.mm.category}</legend>
               <div className="grid grid-cols-3 gap-2">
@@ -329,7 +335,7 @@ export default function RankedPage() {
               </div>
             </fieldset>
           )}
-          {!isOn('nearby_matching') ? null : hasLocationConsent ? (
+          {!nearby ? null : hasLocationConsent ? (
             <label className="flex items-start gap-3">
               <input
                 type="checkbox"
@@ -350,7 +356,7 @@ export default function RankedPage() {
           <Button className="mt-4 w-full" size="lg" onClick={begin}>
             {d.mm.startChallenge}
           </Button>
-          {isOn('challenge_friend') && (
+          {on('challenge_friend') && (
             <div className="mt-4 rounded-xl bg-info/50 p-3">
               <p className="font-medium">{d.mm.friendTitle}</p>
               <p className="text-sm text-muted">{d.mm.friendBody}</p>
@@ -415,7 +421,7 @@ export default function RankedPage() {
                 </li>
               );
             })}
-            {isOn('ghost_opponent') && (
+            {on('ghost_opponent') && (
               <li className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-muted">
                 <span>{d.mm.stepGhost}</span>
                 <span className="tabular text-xs">

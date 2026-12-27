@@ -658,12 +658,35 @@ export function reducer(state: DemoState, action: Action): DemoState {
   }
 }
 
+/**
+ * Reads a saved state. Version 7 is carried over: settings an admin cannot edit come from the current defaults, so a
+ * browser that saved before nearby matching returned does not keep the old search steps.
+ */
+export function restore(raw: string): DemoState | null {
+  const parsed = JSON.parse(raw) as DemoState;
+  if (parsed.version === STATE_VERSION) return parsed;
+  if (parsed.version !== 7) return null;
+  const fresh = initialState();
+  const config = structuredClone(fresh.config);
+  return {
+    ...fresh,
+    ...parsed,
+    version: STATE_VERSION,
+    config: {
+      ...config,
+      ...parsed.config,
+      matchmaking: config.matchmaking,
+      matchmakingRatingOnly: config.matchmakingRatingOnly,
+    },
+  };
+}
+
 function load(): DemoState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as DemoState;
-      if (parsed.version === STATE_VERSION)
+      const parsed = restore(raw);
+      if (parsed)
         return parsed.locale === 'ur' && !isOn('locale_ur') ? { ...parsed, locale: 'ar' } : parsed;
     }
   } catch {

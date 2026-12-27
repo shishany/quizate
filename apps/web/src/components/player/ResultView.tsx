@@ -6,6 +6,7 @@ import type { AnswerRecord } from '@quizate/game';
 import { Badge, Button, Card, Notice, Stat } from '@/components/ui';
 import { useT } from '@/i18n';
 import { productName } from '@/lib/product';
+import { useEdition } from '@/lib/edition-context';
 import { useStore } from '@/lib/store';
 import type { MatchSummary, Question } from '@/lib/types';
 import type { BiText } from '@/data/questions';
@@ -26,6 +27,7 @@ export function ResultView({
 }) {
   const { state, dispatch } = useStore();
   const { d, fill, num, pick, locale } = useT();
+  const { full } = useEdition();
   const [copied, setCopied] = useState(false);
   const [review, setReview] = useState(false);
   const ranked = summary.mode === 'ranked';
@@ -90,7 +92,7 @@ export function ResultView({
           </div>
         )}
         {!ranked && <p className="mt-3 text-xs text-muted">{d.result.practiceNote}</p>}
-        {Boolean(summary.xp) && (
+        {full && Boolean(summary.xp) && (
           <p className="mt-3 text-sm font-semibold text-violet">+{num(summary.xp ?? 0)} XP</p>
         )}
       </Card>

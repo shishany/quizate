@@ -35,12 +35,50 @@ export const en: Dictionary = {
       'Two players, ten questions, one server-run timer, and a monthly ranking of qualified players.',
     playerTitle: 'Try the game',
     playerBody:
-      'Sign in with a sample Nafath identity, play ranked, practice, a speed round or the Mirror Challenge, and follow your level and monthly tier.',
+      'Choose the MVP edition (1v1 only) or the full edition with every mode, and follow your monthly rank and the Hall of Fame.',
     playerCta: 'Enter as a player',
     adminTitle: 'Admin console',
     adminBody:
       'Question bank with two-person review, ranking and month close, fair play, sponsor reports, configuration and the audit log.',
     adminCta: 'Enter the admin console',
+  },
+  edition: {
+    title: 'Choose an edition',
+    intro: 'The same game and the same look. Pick what you want to try.',
+    note: 'Your account is shared by both editions. Switch any time from the chip at the top.',
+    current: 'Current',
+    change: 'Change edition',
+    mvp: {
+      name: 'MVP edition',
+      chip: 'MVP',
+      body: '1v1 matches only.',
+      items: [
+        'Ranked 1v1 with categories',
+        'Monthly rating, ranking and Hall of Fame',
+        'Cash prizes (18+) and youth award, once legally approved',
+        'Sponsored questions',
+        'Challenge a friend and recorded opponent',
+      ],
+      cta: 'Start the MVP edition',
+    },
+    full: {
+      name: 'Full edition',
+      chip: 'Full',
+      body: 'Everything in the MVP edition, plus:',
+      items: [
+        'Ladder road and Mirror Challenge',
+        'Speed round and practice vs bot',
+        'Daily reward and missions',
+        'Nearest opponent first',
+        'Nafath and Urdu',
+      ],
+      cta: 'Start the full edition',
+    },
+    mvpRankedBody:
+      'We look for a similarly rated opponent across the Kingdom. Counts toward your monthly points.',
+    mvpDobHint: 'An admin checks your ID before any payout.',
+    mvpVerifyLater:
+      'You can play now. If you win a cash prize (18+), an admin checks your ID and IBAN certificate before the transfer.',
   },
   signin: {
     guardianInvalid: "Enter your guardian's mobile (starts with 5, not your own number).",

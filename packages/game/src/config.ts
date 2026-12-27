@@ -34,6 +34,8 @@ export interface GameConfig {
   /** BR-14 */ maxSponsored: number;
   /** Build prompt 4 (default mix) */ difficultyMix: { easy: number; medium: number; hard: number };
   /** BRD section 4, steps 1-5 */ matchmaking: MatchmakingStep[];
+  /** Sabbaq CR v3 section 7: the steps when `nearby_matching` is off (MVP edition): rating only, Kingdom-wide. */
+  matchmakingRatingOnly: MatchmakingStep[];
   /** Sabbaq CR v3 section 7: with no opponent after this wait, offer a ghost opponent (a replayed real match). */
   ghostAfterSeconds: number;
   /** Build prompt 5 */ acceptSeconds: number;
@@ -94,6 +96,13 @@ export const DEFAULT_CONFIG: GameConfig = {
     { fromSeconds: 10, maxKm: null, ratingBand: null, sameCity: true, offerPractice: false },
     { fromSeconds: 15, maxKm: null, ratingBand: null, sameCity: false, offerPractice: false },
   ],
+  matchmakingRatingOnly: [0, 5, 10, 15].map((fromSeconds, i) => ({
+    fromSeconds,
+    maxKm: null,
+    ratingBand: 100 * (i + 1),
+    sameCity: false,
+    offerPractice: false,
+  })),
   ghostAfterSeconds: 20,
   acceptSeconds: 10,
   fairPlay: { minHumanMs: 800, maxFastAnswers: 2 },
