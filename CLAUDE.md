@@ -136,8 +136,8 @@ written for every admin action; strings present in ar, en and ur; no TODOs in mo
 - Game modes: ranked 1v1 (counts for monthly points), practice vs bot (free, unranked), speed round (unranked).
 - **Game rules live in `packages/game`** (pure TypeScript, tests named after BR IDs). The demo uses them now and the
   API must use the same package later, so rules are written once.
-- Wording: the UI never says "demo" or "test"; it says "Sample version" (نسخة تجريبية). Cash prizes appear only in
-  the admin console, locked, as "planned".
+- Wording: the UI never says "demo" or "test"; it says "Sample version" (نسخة تجريبية). Cash prizes appear in
+  the admin console, locked, as "planned", and as labelled sample winners on the honours board (27 Dec 2026).
 
 - **Updated to BRD v1.1 (2026-10-30):**
   - Registration (owner decision, 2026-10-30): **mobile number** (mobile + `000000`, name, declared date of birth,
@@ -181,3 +181,11 @@ written for every admin action; strings present in ar, en and ur; no TODOs in mo
 - `FEATURE_FLAGS` is the full original set under Sabbaq (engagement modes, nearby matching, IBAN API, Urdu on;
   `membership`, `nafath_required`, `ghost_counts_for_rating` off). `MVP_FEATURE_FLAGS` is the showcase's MVP baseline.
   Details in `SABBAQ_CHANGES.md`.
+
+## Editions and honours board (2026-12-27, branch `sabbaq-editions`)
+
+- `/play` runs in an edition chosen at `/play/edition`: `mvp` (`MVP_FEATURE_FLAGS`) or `full` (`FEATURE_FLAGS`), kept in
+  `localStorage`. In player screens use `useEdition().on(flag)`, not `isOn`; a new `/play` screen that is not MVP needs its
+  flag in `ROUTE_FLAG` (`apps/web/src/lib/edition.ts`).
+- Honours board: rule in `packages/game/src/honours.ts`, append-only record `state.honours`, pages `/play/honours` and
+  `/admin/prizes/honours`. Youth winners: nickname and award type only, never city or amount.

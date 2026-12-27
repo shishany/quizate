@@ -116,3 +116,27 @@ The original Quizate feature set is back under the Sabbaq name and colours; ever
   (FR-29). The UI dictionary still needs a native reviewer before go-live.
 - **Showcase:** the MVP / Phase 2 switch still works: MVP shows `MVP_FEATURE_FLAGS`, Phase 2 adds the Phase 2 flags
   (now including the IBAN check). Normal pages run the full set.
+
+## Editions and honours board (branch `sabbaq-editions`, 27 Dec 2026)
+
+- **Edition chooser:** "Try the game" on the home page opens `/play/edition` with two cards, the MVP edition
+  (`MVP_FEATURE_FLAGS`, 1v1 only) and the full edition (`FEATURE_FLAGS`). The choice is kept per browser
+  (`localStorage`, `sabbaq-edition`) and a chip in the header returns to the chooser. The account is shared.
+- **MVP edition:** screens outside it redirect to its home. Also hidden, though they have no flag: XP, coins, badges,
+  question of the day and Nafath. Sign-up is by mobile number; an admin checks the ID and IBAN at payout, so the
+  `signup` and `ranked` values of `identity.iban_required_at` act in the full edition only. Matching is by rating only
+  (`matchmakingRatingOnly`).
+- **Honours board** (`/play/honours`, both editions, linked from home and the ranking): each closed month shows the top 10
+  verified 18+ with city and scaled prize, and the top 3 youth with nickname and award type only. The full edition adds
+  the champion of each ladder division and the Mirror best (highest daily score, then shortest time). The current month
+  shows the live top 10 as "in progress".
+- **Record:** `packages/game/src/honours.ts`. Winners are appended once at month close (BR-16) and show as provisional for
+  3 days + 48 hours (`monthClose`). A correction is a new entry with a reason and a second approver (BR-17, BR-18).
+- **Admin:** `/admin/prizes/honours`, read-only, CSV export of the whole record; exports are audited.
+- **Sample data:** the last 3 months, from the same sample ranking and prize pool as the payout queue. Sample players now
+  carry Saudi first names. No prize has been paid and `prizes.enabled` stays false.
+- **Saved browsers:** saves from before this change are carried over. They also get the nearest-first search steps, which
+  older saves had kept out since the full feature set came back.
+- **Showcase tour:** it only visits `/showcase` pages, so it is unchanged.
+- **Open:** the record lists players verified when the month closed. A check that fails later in the payout queue does not
+  yet write the correction entry; the rule exists, the admin screen for it does not.
